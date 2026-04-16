@@ -1,0 +1,37 @@
+{
+  "id": "com.clipmeaning.indonesian-transcriber",
+  "name": "Indonesian Transcriber & Auto-Subtitle",
+  "version": "1.0.0",
+  "manifestVersion": 5,
+  "uxpVersion": "6.0",
+  "requiredVersion": "24.0",
+  "host": [
+    {
+      "app": "PrMedia",
+      "minVersion": "24.0"
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "main-panel",
+      "label": {
+        "default": "Transcriber & Subtitle ID"
+      },
+      "minimumSize": { "width": 340, "height": 580 },
+      "preferredSize": { "width": 380, "height": 720 },
+      "maximumSize": { "width": 800, "height": 1200 },
+      "main": "index.html"
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "fullAccess",
+    "network": {
+      "domains": [
+        "https://speech.googleapis.com",
+        "https://generativelanguage.googleapis.com"
+      ]
+    },
+    "clipboard": "readAndWrite"
+  }
+}

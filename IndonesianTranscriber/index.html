@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<title>Indonesian Transcriber</title>
+<style>
+:root{
+  --bg0:#1e1e1e;--bg1:#2d2d2d;--bg2:#363636;--bg3:#404040;
+  --bd:#4a4a4a;--t0:#e0e0e0;--t1:#a0a0a0;--t2:#686868;
+  --blue:#4a9eff;--blue2:#3a8eef;--green:#4caf50;--green2:#43a047;
+  --orange:#ff9800;--red:#f44336;
+  --r:4px;--r2:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Adobe Clean',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:12px;background:var(--bg0);color:var(--t0);overflow-x:hidden;min-height:100vh;}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;
+  padding:7px 12px;background:var(--bg1);border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:50;}
+.hdr-title{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;}
+.hdr-icon{font-size:15px;}
+.btn-ico{background:transparent;border:none;color:var(--t1);cursor:pointer;
+  font-size:16px;padding:3px 5px;border-radius:var(--r);line-height:1;}
+.btn-ico:hover{color:var(--t0);background:var(--bg2);}
+
+/* TABS */
+.tabs{display:flex;background:var(--bg1);border-bottom:1px solid var(--bd);padding:0 8px;}
+.tab{background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--t1);cursor:pointer;font-size:11px;padding:7px 12px;transition:.15s;}
+.tab:hover{color:var(--t0);}
+.tab.on{color:var(--blue);border-bottom-color:var(--blue);}
+.pane{display:none;padding:10px;overflow-y:auto;}
+.pane.on{display:block;}
+
+/* SECTION */
+.sec{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:10px;margin-bottom:8px;}
+.sec-ttl{font-size:10px;font-weight:600;color:var(--t1);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:8px;}
+
+/* CLIP INFO */
+.clip-box{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);
+  padding:8px;margin-bottom:7px;min-height:48px;display:flex;flex-direction:column;justify-content:center;}
+.clip-box.empty{color:var(--t2);font-style:italic;align-items:center;font-size:11px;}
+.clip-name{font-weight:600;font-size:12px;word-break:break-all;margin-bottom:2px;}
+.clip-meta{color:var(--t1);font-size:10px;}
+
+/* BUTTONS */
+.btn{border:none;border-radius:var(--r);cursor:pointer;font-size:11px;font-weight:500;
+  padding:7px 12px;transition:background .15s,opacity .15s;display:inline-flex;
+  align-items:center;justify-content:center;gap:4px;}
+.btn:disabled{opacity:.38;cursor:not-allowed;}
+.btn-full{width:100%;margin-top:4px;}
+.btn-half{width:calc(50% - 3px);}
+.btn-sm{font-size:10px;padding:4px 8px;}
+.btn-p{background:var(--blue);color:#fff;}
+.btn-p:hover:not(:disabled){background:var(--blue2);}
+.btn-s{background:var(--bg2);color:var(--t0);border:1px solid var(--bd);}
+.btn-s:hover:not(:disabled){background:var(--bg3);}
+.btn-ok{background:var(--green);color:#fff;}
+.btn-ok:hover:not(:disabled){background:var(--green2);}
+.btn-g{background:transparent;color:var(--t1);border:1px solid transparent;}
+.btn-g:hover:not(:disabled){color:var(--t0);border-color:var(--bd);}
+
+/* FORM */
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.row-lbl{font-size:11px;color:var(--t1);flex:1;}
+select,input[type=number],.txt{background:var(--bg2);border:1px solid var(--bd);
+  border-radius:var(--r);color:var(--t0);font-size:11px;padding:4px 7px;}
+select:focus,.txt:focus,input[type=number]:focus{outline:1px solid var(--blue);border-color:var(--blue);}
+select{width:160px;cursor:pointer;}
+input[type=number]{width:72px;text-align:right;}
+.txt{width:100%;}
+.ig{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;}
+.ig-lbl{font-size:10px;color:var(--t1);}
+.pw-row{display:flex;gap:4px;}
+.pw-row .txt{flex:1;}
+.eye{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);
+  color:var(--t1);cursor:pointer;padding:0 8px;font-size:13px;}
+.eye:hover{background:var(--bg3);}
+.dir-row{display:flex;gap:4px;}
+.dir-row .txt{flex:1;}
+.help-a{color:var(--blue);font-size:10px;text-decoration:none;}
+.help-a:hover{text-decoration:underline;}
+
+/* TOGGLE */
+.tog{position:relative;display:inline-block;width:34px;height:18px;cursor:pointer;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-sl{position:absolute;inset:0;background:var(--bg2);border:1px solid var(--bd);
+  border-radius:18px;transition:.2s;}
+.tog-sl::before{content:'';position:absolute;width:12px;height:12px;left:2px;bottom:2px;
+  background:var(--t2);border-radius:50%;transition:.2s;}
+.tog input:checked+.tog-sl{background:var(--blue);border-color:var(--blue);}
+.tog input:checked+.tog-sl::before{transform:translateX(16px);background:#fff;}
+
+/* PROGRESS */
+.prog{background:var(--bg1);border:1px solid var(--bd);border-radius:var(--r2);
+  padding:10px;margin-bottom:8px;}
+.prog-hdr{display:flex;justify-content:space-between;margin-bottom:5px;
+  font-size:10px;color:var(--t1);}
+.prog-bar{background:var(--bg2);border-radius:3px;height:5px;overflow:hidden;}
+.prog-fill{background:var(--blue);height:100%;border-radius:3px;transition:width .3s;}
+
+/* TRANSCRIPT */
+.ta{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);
+  color:var(--t0);font-size:11px;font-family:'Courier New',monospace;height:150px;
+  line-height:1.5;padding:8px;resize:vertical;width:100%;}
+.ta:focus{outline:1px solid var(--blue);border-color:var(--blue);}
+.act-row{display:flex;align-items:center;gap:4px;margin-top:5px;}
+.wc{margin-left:auto;font-size:10px;color:var(--t2);}
+
+/* SUBTITLE PREVIEW */
+.sub-prev{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);
+  font-family:'Courier New',monospace;font-size:10px;height:185px;line-height:1.6;
+  overflow-y:auto;padding:8px;white-space:pre-wrap;word-break:break-word;color:var(--t0);}
+.sub-prev .ph{color:var(--t2);font-style:italic;}
+.si{color:var(--blue);font-weight:600;}
+.st{color:var(--orange);}
+.ex-row{display:flex;gap:5px;margin-top:5px;}
+
+/* INFO GRID */
+.ig2{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:10px;}
+.ik{color:var(--t1);}
+.iv{color:var(--t0);font-weight:500;}
+
+/* STATUS */
+.stat{border-radius:var(--r);font-size:10px;margin-top:8px;padding:7px;text-align:center;}
+.stat.ok{background:rgba(76,175,80,.15);border:1px solid var(--green);color:var(--green);}
+.stat.er{background:rgba(244,67,54,.15);border:1px solid var(--red);color:var(--red);}
+
+/* TOAST */
+.toast{background:var(--bg3);border:1px solid var(--bd);border-left:3px solid var(--blue);
+  border-radius:var(--r);bottom:10px;box-shadow:0 4px 12px rgba(0,0,0,.4);color:var(--t0);
+  font-size:11px;left:10px;padding:8px 12px;position:fixed;right:10px;z-index:999;
+  animation:su .2s ease;}
+.toast.ok{border-left-color:var(--green);}
+.toast.er{border-left-color:var(--red);}
+.toast.wn{border-left-color:var(--orange);}
+@keyframes su{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg0);}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px;}
+
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div class="hdr-title"><span class="hdr-icon">🎬</span>Transcriber &amp; Subtitle ID</div>
+  <button class="btn-ico" id="btnCog" title="Pengaturan">⚙</button>
+</div>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab on" data-tab="t">Transkripsi</button>
+  <button class="tab" data-tab="s">Subtitle</button>
+  <button class="tab" data-tab="c">Pengaturan</button>
+</div>
+
+<!-- ══ TAB: TRANSKRIPSI ══════════════════════════════ -->
+<div id="pane-t" class="pane on">
+
+  <div class="sec">
+    <div class="sec-ttl">1. Pilih Clip</div>
+    <div class="clip-box empty" id="clipBox"><span>Belum ada clip dipilih</span></div>
+    <button class="btn btn-s btn-full" id="btnGetClip">📋 Ambil Clip dari Timeline</button>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">2. Ekstraksi Audio &amp; Transkripsi</div>
+    <div class="row">
+      <span class="row-lbl">Bahasa Audio</span>
+      <select id="selLang">
+        <option value="id-ID" selected>Bahasa Indonesia</option>
+        <option value="en-US">English (US)</option>
+        <option value="jv-ID">Jawa (Indonesia)</option>
+        <option value="su-ID">Sunda (Indonesia)</option>
+      </select>
+    </div>
+    <div class="row">
+      <span class="row-lbl">Model</span>
+      <select id="selModel">
+        <option value="latest_long" selected>Latest Long (Akurat)</option>
+        <option value="latest_short">Latest Short (Cepat)</option>
+        <option value="video">Video Optimized</option>
+      </select>
+    </div>
+    <button class="btn btn-p btn-full" id="btnTranscribe" disabled>🎤 Ekstrak Audio &amp; Transkripsi</button>
+  </div>
+
+  <div class="prog hidden" id="progBox">
+    <div class="prog-hdr"><span id="progLbl">Memproses...</span><span id="progPct">0%</span></div>
+    <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">Hasil Transkripsi</div>
+    <textarea class="ta" id="taResult" placeholder="Hasil transkripsi akan muncul di sini..." readonly></textarea>
+    <div class="act-row">
+      <button class="btn btn-g btn-sm" id="btnCopy">Salin</button>
+      <button class="btn btn-g btn-sm" id="btnClear">Hapus</button>
+      <span class="wc" id="wc">0 kata</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ TAB: SUBTITLE ════════════════════════════════ -->
+<div id="pane-s" class="pane">
+
+  <div class="sec">
+    <div class="sec-ttl">3. Generate Subtitle</div>
+    <div class="row">
+      <span class="row-lbl">Maks. karakter/baris</span>
+      <input type="number" id="maxChars" value="40" min="20" max="80"/>
+    </div>
+    <div class="row">
+      <span class="row-lbl">Maks. baris/subtitle</span>
+      <select id="maxLines">
+        <option value="1">1 baris</option>
+        <option value="2" selected>2 baris</option>
+        <option value="3">3 baris</option>
+      </select>
+    </div>
+    <div class="row">
+      <span class="row-lbl">Perbaiki Ejaan (Gemini)</span>
+      <label class="tog"><input type="checkbox" id="togGemini" checked/><span class="tog-sl"></span></label>
+    </div>
+    <button class="btn btn-p btn-full" id="btnGenSub" disabled>✨ Generate Subtitle dengan Gemini</button>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">Preview Subtitle (SRT)</div>
+    <div class="sub-prev" id="subPrev"><span class="ph">Subtitle akan ditampilkan di sini...</span></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">4. Terapkan &amp; Ekspor</div>
+    <button class="btn btn-ok btn-full" id="btnInsert" disabled>🎞 Sisipkan Subtitle ke Timeline</button>
+    <div class="ex-row">
+      <button class="btn btn-s btn-half" id="btnSRT" disabled>⬇ Ekspor SRT</button>
+      <button class="btn btn-s btn-half" id="btnVTT" disabled>⬇ Ekspor VTT</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ TAB: PENGATURAN ══════════════════════════════ -->
+<div id="pane-c" class="pane">
+
+  <div class="sec">
+    <div class="sec-ttl">Google Cloud Speech-to-Text</div>
+    <div class="ig">
+      <span class="ig-lbl">API Key</span>
+      <div class="pw-row">
+        <input type="password" class="txt" id="inGoogle" placeholder="Masukkan Google Cloud API Key..."/>
+        <button class="eye" data-t="inGoogle">👁</button>
+      </div>
+      <a class="help-a" href="https://console.cloud.google.com/apis/credentials" target="_blank">
+        Cara mendapatkan API Key →
+      </a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">Google Gemini API</div>
+    <div class="ig">
+      <span class="ig-lbl">API Key</span>
+      <div class="pw-row">
+        <input type="password" class="txt" id="inGemini" placeholder="Masukkan Gemini API Key..."/>
+        <button class="eye" data-t="inGemini">👁</button>
+      </div>
+      <a class="help-a" href="https://aistudio.google.com/app/apikey" target="_blank">
+        Dapatkan Gemini API Key gratis →
+      </a>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">Direktori Output Subtitle</div>
+    <div class="ig">
+      <span class="ig-lbl">Folder untuk menyimpan file subtitle hasil ekspor</span>
+      <div class="dir-row">
+        <input type="text" class="txt" id="inOutDir" placeholder="Pilih folder output..." readonly/>
+        <button class="btn btn-s btn-sm" id="btnBrowse">Pilih</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-ttl">Preferensi Subtitle</div>
+    <div class="row">
+      <span class="row-lbl">Ukuran Font Caption</span>
+      <select id="selFont">
+        <option value="24">Kecil (24px)</option>
+        <option value="32" selected>Sedang (32px)</option>
+        <option value="40">Besar (40px)</option>
+        <option value="48">Sangat Besar (48px)</option>
+      </select>
+    </div>
+    <div class="row">
+      <span class="row-lbl">Posisi Subtitle</span>
+      <select id="selPos">
+        <option value="bottom" selected>Bawah</option>
+        <option value="top">Atas</option>
+        <option value="center">Tengah</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="btn btn-p btn-full" id="btnSave">💾 Simpan Pengaturan</button>
+  <div id="saveStatus" class="stat hidden"></div>
+
+  <div class="sec" style="margin-top:8px;">
+    <div class="sec-ttl">Informasi Plugin</div>
+    <div class="ig2">
+      <span class="ik">Versi</span><span class="iv">1.0.0</span>
+      <span class="ik">Platform</span><span class="iv">Adobe UXP 6.0+</span>
+      <span class="ik">Min. Premiere</span><span class="iv">v24.0 (2024)</span>
+      <span class="ik">Free Tier STT</span><span class="iv">60 mnt / bulan</span>
+      <span class="ik">Free Tier Gemini</span><span class="iv">15 req / menit</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="plugin.js"></script>
+</body>
+</html>
