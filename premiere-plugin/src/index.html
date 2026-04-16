@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indonesian Transcriber & Auto-Subtitle</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body class="uxp-dark">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="header-title">
+      <span class="header-icon">🎬</span>
+      <span>Transcriber &amp; Subtitle ID</span>
+    </div>
+    <button id="btn-settings" class="btn-icon" title="Pengaturan">⚙</button>
+  </div>
+
+  <!-- Main Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="transcribe">Transkripsi</button>
+    <button class="tab-btn" data-tab="subtitle">Subtitle</button>
+    <button class="tab-btn" data-tab="settings">Pengaturan</button>
+  </div>
+
+  <!-- ===================== TAB: TRANSCRIBE ===================== -->
+  <div id="tab-transcribe" class="tab-content active">
+
+    <!-- Step 1: Clip Selection -->
+    <div class="section">
+      <div class="section-title">1. Pilih Clip</div>
+      <div id="clip-info" class="clip-info empty">
+        <span>Belum ada clip dipilih</span>
+      </div>
+      <button id="btn-get-clip" class="btn btn-secondary btn-full">
+        Ambil Clip dari Timeline
+      </button>
+    </div>
+
+    <!-- Step 2: Extract & Transcribe -->
+    <div class="section">
+      <div class="section-title">2. Ekstraksi Audio &amp; Transkripsi</div>
+
+      <div class="option-row">
+        <label class="option-label">Bahasa Audio</label>
+        <select id="select-language" class="select-input">
+          <option value="id-ID" selected>Bahasa Indonesia</option>
+          <option value="en-US">English (US)</option>
+          <option value="en-GB">English (UK)</option>
+          <option value="jv-ID">Jawa (Indonesia)</option>
+          <option value="su-ID">Sunda (Indonesia)</option>
+        </select>
+      </div>
+
+      <div class="option-row">
+        <label class="option-label">Model Transkripsi</label>
+        <select id="select-model" class="select-input">
+          <option value="latest_long" selected>Latest Long (Rekomendasi)</option>
+          <option value="latest_short">Latest Short (Cepat)</option>
+          <option value="video">Video Optimized</option>
+          <option value="phone_call">Phone Call</option>
+        </select>
+      </div>
+
+      <button id="btn-transcribe" class="btn btn-primary btn-full" disabled>
+        🎤 Ekstrak Audio &amp; Transkripsi
+      </button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div id="progress-container" class="progress-container hidden">
+      <div class="progress-label">
+        <span id="progress-text">Memproses...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Transcript Result -->
+    <div class="section">
+      <div class="section-title">Hasil Transkripsi</div>
+      <textarea
+        id="transcript-output"
+        class="textarea-output"
+        placeholder="Hasil transkripsi akan muncul di sini..."
+        readonly
+      ></textarea>
+      <div class="action-row">
+        <button id="btn-copy-transcript" class="btn btn-ghost btn-sm">Salin</button>
+        <button id="btn-clear-transcript" class="btn btn-ghost btn-sm">Hapus</button>
+        <span id="word-count" class="word-count">0 kata</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB: SUBTITLE ===================== -->
+  <div id="tab-subtitle" class="tab-content">
+
+    <!-- Step 3: Generate Subtitle -->
+    <div class="section">
+      <div class="section-title">3. Generate Subtitle</div>
+
+      <div class="option-row">
+        <label class="option-label">Maks. karakter/baris</label>
+        <input
+          id="input-max-chars"
+          type="number"
+          class="input-number"
+          value="40"
+          min="20"
+          max="80"
+        />
+      </div>
+
+      <div class="option-row">
+        <label class="option-label">Maks. baris/subtitle</label>
+        <select id="select-max-lines" class="select-input">
+          <option value="1">1 baris</option>
+          <option value="2" selected>2 baris</option>
+          <option value="3">3 baris</option>
+        </select>
+      </div>
+
+      <div class="option-row">
+        <label class="option-label">Perbaiki Ejaan (Gemini)</label>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-gemini-refine" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <button id="btn-generate-subtitle" class="btn btn-primary btn-full" disabled>
+        ✨ Generate Subtitle dengan Gemini
+      </button>
+    </div>
+
+    <!-- Subtitle Preview -->
+    <div class="section">
+      <div class="section-title">Preview Subtitle (SRT)</div>
+      <div id="subtitle-preview" class="subtitle-preview">
+        <span class="placeholder-text">Subtitle akan ditampilkan di sini...</span>
+      </div>
+    </div>
+
+    <!-- Subtitle Controls -->
+    <div class="section">
+      <div class="section-title">4. Terapkan &amp; Ekspor</div>
+
+      <button id="btn-insert-timeline" class="btn btn-success btn-full" disabled>
+        🎞 Sisipkan Subtitle ke Timeline
+      </button>
+
+      <div class="export-row">
+        <button id="btn-export-srt" class="btn btn-secondary btn-half" disabled>
+          ⬇ Ekspor SRT
+        </button>
+        <button id="btn-export-vtt" class="btn btn-secondary btn-half" disabled>
+          ⬇ Ekspor VTT
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===================== TAB: SETTINGS ===================== -->
+  <div id="tab-settings" class="tab-content">
+
+    <div class="section">
+      <div class="section-title">Google Cloud Speech-to-Text</div>
+      <div class="input-group">
+        <label class="input-label">API Key</label>
+        <div class="input-password-row">
+          <input
+            id="input-google-key"
+            type="password"
+            class="text-input"
+            placeholder="Masukkan Google Cloud API Key..."
+          />
+          <button class="btn-show-hide" data-target="input-google-key">👁</button>
+        </div>
+        <a
+          class="help-link"
+          href="https://console.cloud.google.com/apis/credentials"
+          target="_blank"
+        >Cara mendapatkan API Key →</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Google Gemini API</div>
+      <div class="input-group">
+        <label class="input-label">API Key</label>
+        <div class="input-password-row">
+          <input
+            id="input-gemini-key"
+            type="password"
+            class="text-input"
+            placeholder="Masukkan Gemini API Key..."
+          />
+          <button class="btn-show-hide" data-target="input-gemini-key">👁</button>
+        </div>
+        <a
+          class="help-link"
+          href="https://aistudio.google.com/app/apikey"
+          target="_blank"
+        >Dapatkan Gemini API Key gratis →</a>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Direktori Output</div>
+      <div class="input-group">
+        <label class="input-label">Folder untuk file audio sementara &amp; subtitle</label>
+        <div class="dir-row">
+          <input
+            id="input-output-dir"
+            type="text"
+            class="text-input"
+            placeholder="Pilih folder output..."
+            readonly
+          />
+          <button id="btn-browse-dir" class="btn btn-secondary btn-sm">Pilih</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Preferensi Subtitle</div>
+
+      <div class="option-row">
+        <label class="option-label">Ukuran Font Default</label>
+        <select id="select-font-size" class="select-input">
+          <option value="24">Kecil (24px)</option>
+          <option value="32" selected>Sedang (32px)</option>
+          <option value="40">Besar (40px)</option>
+          <option value="48">Sangat Besar (48px)</option>
+        </select>
+      </div>
+
+      <div class="option-row">
+        <label class="option-label">Posisi Subtitle</label>
+        <select id="select-position" class="select-input">
+          <option value="bottom" selected>Bawah</option>
+          <option value="top">Atas</option>
+          <option value="center">Tengah</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="btn-save-settings" class="btn btn-primary btn-full">
+      💾 Simpan Pengaturan
+    </button>
+
+    <div id="settings-status" class="status-msg hidden"></div>
+
+    <div class="section info-section">
+      <div class="section-title">Informasi</div>
+      <div class="info-grid">
+        <span class="info-key">Versi Plugin</span><span class="info-val">1.0.0</span>
+        <span class="info-key">UXP Version</span><span class="info-val">6.0+</span>
+        <span class="info-key">Min. Premiere</span><span class="info-val">v24.0</span>
+        <span class="info-key">Free Tier STT</span><span class="info-val">60 mnt/bln</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="index.js"></script>
+</body>
+</html>
